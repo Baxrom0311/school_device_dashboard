@@ -22,6 +22,10 @@ interface DataTableToolbarProps {
   onRegistrationChange: (value: string) => void
   wifiModeFilter: string
   onWifiModeChange: (value: string) => void
+  subscriptionFilter: string
+  onSubscriptionChange: (value: string) => void
+  entitlementFilter: string
+  onEntitlementChange: (value: string) => void
   onRefresh: () => void
   isRefreshing: boolean
 }
@@ -36,6 +40,10 @@ export function DevicesToolbar({
   onRegistrationChange,
   wifiModeFilter,
   onWifiModeChange,
+  subscriptionFilter,
+  onSubscriptionChange,
+  entitlementFilter,
+  onEntitlementChange,
   onRefresh,
   isRefreshing,
 }: DataTableToolbarProps) {
@@ -55,10 +63,18 @@ export function DevicesToolbar({
     onStatusChange('all')
     onRegistrationChange('all')
     onWifiModeChange('all')
+    onSubscriptionChange('all')
+    onEntitlementChange('all')
     table.resetColumnFilters()
   }
 
-  const hasFilters = searchValue || statusFilter !== 'all' || registrationFilter !== 'all' || wifiModeFilter !== 'all'
+  const hasFilters =
+    searchValue ||
+    statusFilter !== 'all' ||
+    registrationFilter !== 'all' ||
+    wifiModeFilter !== 'all' ||
+    subscriptionFilter !== 'all' ||
+    entitlementFilter !== 'all'
 
   return (
     <div className='flex flex-col gap-4'>
@@ -111,6 +127,36 @@ export function DevicesToolbar({
             <SelectItem value='sta'>Ulangan</SelectItem>
             <SelectItem value='ap'>AP Mode</SelectItem>
             <SelectItem value='disconnected'>Uzilgan</SelectItem>
+          </SelectContent>
+        </Select>
+
+        {/* Subscription Filter */}
+        <Select value={subscriptionFilter} onValueChange={onSubscriptionChange}>
+          <SelectTrigger className='w-[170px]'>
+            <SelectValue placeholder='Obuna' />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value='all'>Barcha obunalar</SelectItem>
+            <SelectItem value='active'>Faol</SelectItem>
+            <SelectItem value='past_due'>To'lov kutilmoqda</SelectItem>
+            <SelectItem value='expired'>Muddati tugagan</SelectItem>
+            <SelectItem value='cancelled'>Bekor qilingan</SelectItem>
+          </SelectContent>
+        </Select>
+
+        {/* Entitlement Filter */}
+        <Select value={entitlementFilter} onValueChange={onEntitlementChange}>
+          <SelectTrigger className='w-[170px]'>
+            <SelectValue placeholder='Device token' />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value='all'>Barcha tokenlar</SelectItem>
+            <SelectItem value='active'>Active</SelectItem>
+            <SelectItem value='grace'>Grace</SelectItem>
+            <SelectItem value='expired'>Expired</SelectItem>
+            <SelectItem value='invalid_time'>RTC xato</SelectItem>
+            <SelectItem value='no_token'>Token yo'q</SelectItem>
+            <SelectItem value='unknown'>Noma'lum</SelectItem>
           </SelectContent>
         </Select>
 

@@ -7,7 +7,12 @@ import {
   otaBatchApi,
   scheduleApi,
 } from '../api'
-import type { DeviceCreate, ScheduleCreate, ScheduleUpdate } from '../types'
+import type {
+  DeviceCreate,
+  DeviceUpdate,
+  ScheduleCreate,
+  ScheduleUpdate,
+} from '../types'
 
 export { useOfflineDetection } from './use-offline-detection'
 
@@ -19,6 +24,8 @@ export const deviceKeys = {
     [...deviceKeys.lists(), params] as const,
   details: () => [...deviceKeys.all, 'detail'] as const,
   detail: (id: string) => [...deviceKeys.details(), id] as const,
+  subscriptionEvents: (id: string) =>
+    [...deviceKeys.detail(id), 'subscription-events'] as const,
   stats: () => [...deviceKeys.all, 'stats'] as const,
 }
 
@@ -83,6 +90,14 @@ export function useDeviceStats() {
   })
 }
 
+export function useDeviceSubscriptionEvents(id: string) {
+  return useQuery({
+    queryKey: deviceKeys.subscriptionEvents(id),
+    queryFn: () => deviceApi.subscriptionEvents(id),
+    enabled: !!id,
+  })
+}
+
 export function useRtcDiagnostics(id: string) {
   return useQuery({
     queryKey: [...deviceKeys.detail(id), 'rtc-diagnostics'] as const,
@@ -111,11 +126,14 @@ export function useUpdateDevice() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<DeviceCreate> }) =>
+    mutationFn: ({ id, data }: { id: string; data: DeviceUpdate }) =>
       deviceApi.update(id, data),
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: deviceKeys.lists() })
       queryClient.invalidateQueries({ queryKey: deviceKeys.detail(id) })
+      queryClient.invalidateQueries({
+        queryKey: deviceKeys.subscriptionEvents(id),
+      })
       toast.success('Qurilma yangilandi')
     },
     onError: () => {

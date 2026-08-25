@@ -13,6 +13,8 @@ import type {
   DeviceListItem,
   DeviceLog,
   DeviceStats,
+  DeviceSubscriptionEvent,
+  DeviceUpdate,
   FirmwareListItem,
   FirmwareVersion,
   OTABatch,
@@ -32,6 +34,9 @@ export const deviceApi = {
     search?: string
     status?: string
     registration_status?: string
+    subscription_status?: string
+    entitlement_state?: string
+    wifi_mode?: string
     firmware_version?: string
     ordering?: string
   }) => {
@@ -55,8 +60,15 @@ export const deviceApi = {
   },
 
   // Update device
-  update: async (id: string, data: Partial<DeviceCreate>) => {
+  update: async (id: string, data: DeviceUpdate) => {
     const response = await apiClient.patch<Device>(`/admin/devices/${id}/`, data)
+    return response.data
+  },
+
+  subscriptionEvents: async (id: string) => {
+    const response = await apiClient.get<
+      PaginatedResponse<DeviceSubscriptionEvent>
+    >(`/admin/devices/${id}/subscription-events/`)
     return response.data
   },
 

@@ -55,6 +55,7 @@ import { CredentialsCard } from './credentials-card'
 import { BellLogTable } from './bell-log-table'
 import { RtcDiagnosticsCard } from './rtc-diagnostics-card'
 import { ScheduleCard } from './schedule-card'
+import { SubscriptionCard } from './subscription-card'
 import { WifiModeBadge } from './wifi-mode-badge'
 
 const topNav = [
@@ -403,6 +404,10 @@ export function DeviceDetailPage() {
 
           {/* Schedule */}
           <ScheduleCard device={device} />
+        </div>
+
+        <div className='mt-6'>
+          <SubscriptionCard device={device} />
         </div>
 
         {/* Monitoring: RSSI, Uptime, Free Heap */}

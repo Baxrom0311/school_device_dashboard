@@ -53,6 +53,8 @@ export function DevicesPage() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [registrationFilter, setRegistrationFilter] = useState('all')
   const [wifiModeFilter, setWifiModeFilter] = useState('all')
+  const [subscriptionFilter, setSubscriptionFilter] = useState('all')
+  const [entitlementFilter, setEntitlementFilter] = useState('all')
   const [page, setPage] = useState(1)
 
   // Build API params
@@ -63,8 +65,19 @@ export function DevicesPage() {
     if (registrationFilter !== 'all')
       params.registration_status = registrationFilter
     if (wifiModeFilter !== 'all') params.wifi_mode = wifiModeFilter
+    if (subscriptionFilter !== 'all')
+      params.subscription_status = subscriptionFilter
+    if (entitlementFilter !== 'all') params.entitlement_state = entitlementFilter
     return params
-  }, [page, searchValue, statusFilter, registrationFilter, wifiModeFilter])
+  }, [
+    page,
+    searchValue,
+    statusFilter,
+    registrationFilter,
+    wifiModeFilter,
+    subscriptionFilter,
+    entitlementFilter,
+  ])
 
   // Fetch data
   const { data, isLoading, isFetching, refetch } = useDevices(apiParams)
@@ -134,6 +147,10 @@ export function DevicesPage() {
             onRegistrationChange={setRegistrationFilter}
             wifiModeFilter={wifiModeFilter}
             onWifiModeChange={setWifiModeFilter}
+            subscriptionFilter={subscriptionFilter}
+            onSubscriptionChange={setSubscriptionFilter}
+            entitlementFilter={entitlementFilter}
+            onEntitlementChange={setEntitlementFilter}
             onRefresh={() => refetch()}
             isRefreshing={isFetching}
           />

@@ -6,6 +6,8 @@ import {
   Calendar,
   CheckCircle,
   Clock,
+  ShieldCheck,
+  ShieldX,
   Radio,
   UserCheck,
   UserX,
@@ -14,7 +16,12 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DataTableColumnHeader } from '@/components/data-table/column-header'
-import { type DeviceListItem, type RegistrationStatus } from '@/features/devices/types'
+import {
+  type DeviceListItem,
+  type EntitlementState,
+  type RegistrationStatus,
+  type SubscriptionStatus,
+} from '@/features/devices/types'
 import { DataTableRowActions } from './data-table-row-actions'
 
 export const columns: ColumnDef<DeviceListItem>[] = [
@@ -138,6 +145,47 @@ export const columns: ColumnDef<DeviceListItem>[] = [
     },
   },
   {
+    accessorKey: 'subscription_status',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Obuna' />
+    ),
+    cell: ({ row }) => {
+      const status = row.getValue('subscription_status') as SubscriptionStatus
+      const state = row.original.entitlement_state || 'unknown'
+      const statusConfig: Record<
+        SubscriptionStatus,
+        {
+          label: string
+          variant: 'default' | 'secondary' | 'destructive' | 'outline'
+        }
+      > = {
+        active: { label: 'Faol', variant: 'default' },
+        past_due: { label: "To'lov kutilmoqda", variant: 'outline' },
+        expired: { label: 'Tugagan', variant: 'destructive' },
+        cancelled: { label: 'Bekor qilingan', variant: 'secondary' },
+      }
+      const config = statusConfig[status] || {
+        label: status,
+        variant: 'secondary',
+      }
+      return (
+        <div className='space-y-1'>
+          <Badge variant={config.variant} className='flex w-fit items-center gap-1'>
+            {row.original.subscription_is_active ? (
+              <ShieldCheck className='h-3 w-3' />
+            ) : (
+              <ShieldX className='h-3 w-3' />
+            )}
+            {config.label}
+          </Badge>
+          <span className='block text-xs text-muted-foreground'>
+            Token: {entitlementStateLabel(state)}
+          </span>
+        </div>
+      )
+    },
+  },
+  {
     accessorKey: 'firmware_version',
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title='Firmware' />
@@ -257,3 +305,15 @@ export const columns: ColumnDef<DeviceListItem>[] = [
     cell: ({ row }) => <DataTableRowActions row={row} />,
   },
 ]
+
+function entitlementStateLabel(state: EntitlementState): string {
+  const labels: Record<EntitlementState, string> = {
+    unknown: "noma'lum",
+    active: 'active',
+    grace: 'grace',
+    expired: 'expired',
+    invalid_time: 'RTC xato',
+    no_token: "token yo'q",
+  }
+  return labels[state] || state
+}

@@ -7,6 +7,16 @@ export type DeviceStatus =
 
 export type RegistrationStatus = 'unregistered' | 'pending' | 'registered'
 
+export type SubscriptionStatus = 'active' | 'past_due' | 'expired' | 'cancelled'
+
+export type EntitlementState =
+  | 'unknown'
+  | 'active'
+  | 'grace'
+  | 'expired'
+  | 'invalid_time'
+  | 'no_token'
+
 export interface Device {
   id: string
   device_id: string
@@ -20,6 +30,16 @@ export interface Device {
   rtc_synced: boolean
   registration_status: RegistrationStatus
   registered_at: string | null
+  subscription_status: SubscriptionStatus
+  subscription_expires_at: string | null
+  subscription_grace_until: string | null
+  subscription_is_active: boolean
+  entitlement_version?: number
+  entitlement_state?: EntitlementState
+  entitlement_last_sync_at?: string | null
+  entitlement_valid_until?: string | null
+  entitlement_grace_until?: string | null
+  entitlement_last_error?: string
   last_seen?: string | null
   created_at: string
   updated_at: string
@@ -38,6 +58,16 @@ export interface DeviceListItem {
   has_schedule: boolean
   registration_status: RegistrationStatus
   registered_at: string | null
+  subscription_status: SubscriptionStatus
+  subscription_expires_at: string | null
+  subscription_grace_until: string | null
+  subscription_is_active: boolean
+  entitlement_version?: number
+  entitlement_state?: EntitlementState
+  entitlement_last_sync_at?: string | null
+  entitlement_valid_until?: string | null
+  entitlement_grace_until?: string | null
+  entitlement_last_error?: string
   last_seen?: string | null
   schedules_count?: number
   rtc_battery_status?: RtcBatteryStatus
@@ -86,6 +116,27 @@ export interface DeviceCreate {
   address?: string
   description?: string
   status?: DeviceStatus
+}
+
+export interface DeviceUpdate extends Partial<DeviceCreate> {
+  subscription_status?: SubscriptionStatus
+  subscription_expires_at?: string | null
+  subscription_grace_until?: string | null
+}
+
+export interface DeviceSubscriptionEvent {
+  id: string
+  device: string
+  actor: string | null
+  actor_name: string
+  previous_status: string
+  new_status: SubscriptionStatus
+  previous_expires_at: string | null
+  new_expires_at: string | null
+  previous_grace_until: string | null
+  new_grace_until: string | null
+  note: string
+  created_at: string
 }
 
 // ============== API Key Types ==============
